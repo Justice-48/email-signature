@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>J48 Email Signature</title>
-<link rel="icon" href="assets/logo.png">
+<link rel="icon" id="favicon" href="">
 <style>
   :root {
     --brand-dark: #10462B;
@@ -127,6 +127,7 @@
   .status.ok { color: #1f7a4a; }
   @media (prefers-color-scheme: dark) { .status.ok { color: var(--brand-light); } }
   .status.err { color: var(--danger); }
+  .status a { color: inherit; font-weight: 600; }
   .warn {
     display: none;
     background: var(--warn-bg);
@@ -149,7 +150,7 @@
 <body>
 <header>
   <div class="inner">
-    <img src="assets/logo.png" alt="">
+    <img id="header-logo" src="" alt="">
     <div>
       <h1>Email signature generator</h1>
       <p>Justice 48</p>
@@ -263,6 +264,10 @@
   const fields = { name: $('name'), title: $('title'), email: $('email'), phone: $('phone') };
   let assetsOnline = false;
 
+  // Page chrome uses the hosted logo too, so index.html works on its own
+  // (downloaded, embedded, or served without the assets folder).
+  $('favicon').href = CONFIG.assetBase + 'logo.png';
+  $('header-logo').src = CONFIG.assetBase + 'logo.png';
   $('email-domain').textContent = '@' + CONFIG.emailDomain;
   $('asset-base').textContent = CONFIG.assetBase;
 
@@ -378,6 +383,22 @@ ${rows}
     el.className = 'status ' + (kind || '');
   }
 
+  // Inside an iframe (e.g. a SharePoint Embed web part) the browser only allows
+  // clipboard writes if the host page granted allow="clipboard-write".
+  const isEmbedded = window.self !== window.top;
+
+  function showOpenInTabFallback() {
+    const el = $('status');
+    el.className = 'status err';
+    el.textContent = 'Copying is blocked inside this embedded view. ';
+    const link = document.createElement('a');
+    link.href = window.location.href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open the generator in a new tab';
+    el.append(link, ' and copy from there.');
+  }
+
   async function copy(asRich) {
     const d = readForm();
     if (!validate(d)) return;
@@ -397,6 +418,7 @@ ${rows}
       }
       if (!assetsOnline) setStatus($('status').textContent + ' Warning: the images aren’t online yet, so they will appear broken.', 'err');
     } catch (err) {
+      if (isEmbedded) return showOpenInTabFallback();
       setStatus('Your browser blocked clipboard access (' + err.name + '). Try Chrome, Edge or Safari, and allow clipboard access if asked.', 'err');
     }
   }

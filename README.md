@@ -15,6 +15,21 @@ Open `site/index.html` in a browser. Nothing needs installing to use it.
 - `scripts/build-assets.mjs` produces those PNGs from `src/logo-square.jpg` and version-pinned
   icon packages. PNG is used because Gmail and Outlook do not display SVG.
 
+## Hosted page and SharePoint
+
+The generator is served by GitHub Pages at https://justice48org.github.io/email-signature/site/.
+
+To embed it on a SharePoint page, a site owner first adds `justice48org.github.io` under
+**Site settings → HTML Field Security**. Then add an **Embed** web part with:
+
+```html
+<iframe src="https://justice48org.github.io/email-signature/site/"
+        allow="clipboard-write" width="100%" height="900" style="border:0"></iframe>
+```
+
+`allow="clipboard-write"` is what lets **Copy signature** work inside the frame. If copying is
+blocked anyway, the page offers a link to open itself in a new tab.
+
 ## Changing the images
 
 ```sh
