@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J48 Email Signature</title>
+<link rel="icon" href="assets/logo.png">
+<style>
+  :root {
+    --brand-dark: #10462B;
+    --brand-light: #44EB97;
+    --bg: #f4f6f5;
+    --panel: #ffffff;
+    --text: #1d2420;
+    --muted: #5d6862;
+    --border: #d9e0dc;
+    --danger: #b3261e;
+    --warn-bg: #fff4d6;
+    --warn-text: #6b4e00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1411;
+      --panel: #161e1a;
+      --text: #e7ece9;
+      --muted: #9aa69f;
+      --border: #2a3530;
+      --danger: #ff8a80;
+      --warn-bg: #3a3016;
+      --warn-text: #f3d98b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: 18px 16px;
+  }
+  header .inner, main { max-width: 1040px; margin: 0 auto; }
+  header .inner { display: flex; align-items: center; gap: 14px; }
+  header img { width: 44px; height: 44px; border-radius: 6px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 650; }
+  header p { margin: 0; color: var(--brand-light); font-size: 14px; }
+  main {
+    padding: 24px 16px 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .panel h2 { margin: 0 0 14px; font-size: 16px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  label:first-of-type { margin-top: 0; }
+  label .opt { font-weight: 400; color: var(--muted); }
+  input {
+    width: 100%;
+    padding: 9px 11px;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  input:focus { outline: 2px solid var(--brand-light); outline-offset: 1px; border-color: var(--brand-dark); }
+  input[aria-invalid="true"] { border-color: var(--danger); }
+  .suffix-field { display: flex; align-items: stretch; }
+  .suffix-field input { border-radius: 8px 0 0 8px; min-width: 0; }
+  .suffix-field span {
+    display: flex; align-items: center;
+    padding: 0 11px;
+    background: var(--border);
+    color: var(--muted);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .error { color: var(--danger); font-size: 13px; margin: 6px 0 0; min-height: 0; }
+  .preview-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .preview-head h2 { margin: 0; }
+  .toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .toggle button {
+    font: inherit; font-size: 13px;
+    padding: 5px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .toggle button[aria-pressed="true"] { background: var(--brand-dark); color: #fff; }
+  .stage {
+    border-radius: 10px;
+    padding: 24px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    background: #ffffff;
+  }
+  .stage.dark { background: #2b2b2b; }
+  .stage.dark .sig-name { color: #e8f5ee !important; }
+  .stage.dark .sig-text { color: #e3e3e3 !important; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .btn {
+    font: inherit; font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--brand-dark);
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--brand-dark); color: #fff; }
+  .btn.primary:hover { background: #0b3520; }
+  .btn.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .status { margin-top: 10px; font-size: 14px; min-height: 21px; }
+  .status.ok { color: #1f7a4a; }
+  @media (prefers-color-scheme: dark) { .status.ok { color: var(--brand-light); } }
+  .status.err { color: var(--danger); }
+  .warn {
+    display: none;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .warn.show { display: block; }
+  .warn code { font-size: 13px; overflow-wrap: anywhere; }
+  .note { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+  details { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 14px; }
+  details + details { margin-top: 0; }
+  summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  details ol { margin: 8px 0 8px; padding-left: 20px; }
+  details li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <img src="assets/logo.png" alt="">
+    <div>
+      <h1>Email signature generator</h1>
+      <p>Justice 48</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="details-heading">
+    <h2 id="details-heading">Your details</h2>
+    <form id="form" novalidate>
+      <label for="name">Full name</label>
+      <input id="name" name="name" autocomplete="name" placeholder="Mohamed Dawood" required>
+
+      <label for="title">Title</label>
+      <input id="title" name="title" autocomplete="organization-title" placeholder="President">
+      <p class="hint">Shown as “Title | Justice 48”.</p>
+
+      <label for="email">Email</label>
+      <div class="suffix-field">
+        <input id="email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mohamed" required>
+        <span id="email-domain"></span>
+      </div>
+      <p class="error" id="email-error" role="alert"></p>
+
+      <label for="phone">Phone <span class="opt">(optional)</span></label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="778-968-5515">
+      <p class="hint">Leave blank to keep your number off the signature.</p>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="preview-heading">
+    <div class="preview-head">
+      <h2 id="preview-heading">Preview</h2>
+      <div class="toggle" role="group" aria-label="Preview background">
+        <button type="button" data-bg="light" aria-pressed="true">Light</button>
+        <button type="button" data-bg="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+
+    <div class="warn" id="asset-warn" role="status">
+      Signature images aren’t online yet at <code id="asset-base"></code>.
+      The preview is using the local copies, but a signature copied now would show broken images to the people you email.
+    </div>
+
+    <div class="stage" id="stage"><div id="preview"></div></div>
+    <p class="note">The dark preview is approximate: each email app adjusts text colours in dark mode in its own way.</p>
+
+    <div class="actions">
+      <button class="btn primary" type="button" id="copy-sig">Copy signature</button>
+      <button class="btn secondary" type="button" id="copy-html">Copy HTML source</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <details>
+      <summary>Install in Gmail</summary>
+      <ol>
+        <li>Click <strong>Copy signature</strong>.</li>
+        <li>In Gmail, open <strong>Settings → See all settings → General → Signature</strong>.</li>
+        <li>Create a new signature, paste into the box, then click <strong>Save changes</strong> at the bottom of the page.</li>
+        <li>Set it as the default for new emails and replies.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Install in Outlook (new Outlook, web, Mac)</summary>
+      <ol>
+        <li>Click <strong>Copy signature</strong>.</li>
+        <li>Open <strong>Settings → Accounts → Signatures</strong> (on Mac: <strong>Outlook → Settings → Signatures</strong>).</li>
+        <li>Add a new signature, paste, and save. Set it as the default for new messages and replies.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Install in Apple Mail</summary>
+      <ol>
+        <li>Click <strong>Copy signature</strong>.</li>
+        <li>Open <strong>Mail → Settings → Signatures</strong>, select your account, and click <strong>+</strong>.</li>
+        <li>Untick <strong>Always match my default message font</strong>, then select the placeholder text and paste.</li>
+        <li>Choose the signature in the <strong>Choose Signature</strong> menu for that account.</li>
+      </ol>
+    </details>
+  </section>
+</main>
+
+<script>
+  // ---- Fixed Justice 48 settings. Staff never edit these. ----------------------
+  const CONFIG = {
+    org: 'Justice 48',
+    emailDomain: 'justice48.org',
+    website: { href: 'https://www.justice48.org', label: 'www.justice48.org' },
+    // Public folder that holds the PNGs from site/assets/. Email apps load images from
+    // here, so it is pinned to a git tag on jsDelivr: a tagged URL never changes, and
+    // signatures already sent keep working. After changing any asset, tag a new
+    // release and bump the version here (see README).
+    assetBase: 'https://cdn.jsdelivr.net/gh/justice48org/email-signature@v1.0.0/site/assets/',
+    socials: [
+      { name: 'X', href: 'https://x.com/justice48org', icon: 'x.png' },
+      { name: 'Instagram', href: 'https://www.instagram.com/justice48org', icon: 'instagram.png' },
+      { name: 'LinkedIn', href: 'https://www.linkedin.com/company/justice48org', icon: 'linkedin.png' },
+      { name: 'TikTok', href: 'https://www.tiktok.com/@justice48org', icon: 'tiktok.png' },
+    ],
+    colors: {
+      name: '#10462B',   // brand dark green
+      text: '#4a4a4a',
+      accent: '#44EB97', // brand light green (divider)
+    },
+    font: 'Arial, Helvetica, sans-serif',
+  };
+  // ------------------------------------------------------------------------------
+
+  const $ = (id) => document.getElementById(id);
+  const fields = { name: $('name'), title: $('title'), email: $('email'), phone: $('phone') };
+  let assetsOnline = false;
+
+  $('email-domain').textContent = '@' + CONFIG.emailDomain;
+  $('asset-base').textContent = CONFIG.assetBase;
+
+  const escapeHtml = (s) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  // tel: links need digits only. A bare 10-digit number is North American, so give it +1.
+  function telHref(phone) {
+    const plus = phone.trim().startsWith('+');
+    const digits = phone.replace(/\D/g, '');
+    if (!digits) return '';
+    if (plus) return 'tel:+' + digits;
+    if (digits.length === 10) return 'tel:+1' + digits;
+    if (digits.length === 11 && digits.startsWith('1')) return 'tel:+' + digits;
+    return 'tel:' + digits;
+  }
+
+  const LOCAL_PART = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$/;
+
+  function readForm() {
+    // Accept a pasted full address too, as long as it is on the J48 domain.
+    let user = fields.email.value.trim();
+    const at = user.indexOf('@');
+    let emailError = '';
+    if (at !== -1) {
+      const domain = user.slice(at + 1).toLowerCase();
+      if (domain && domain !== CONFIG.emailDomain) emailError = `Use your @${CONFIG.emailDomain} address.`;
+      user = user.slice(0, at);
+    }
+    if (user && !LOCAL_PART.test(user)) emailError = 'That doesn’t look like a valid email name.';
+    return {
+      name: fields.name.value.trim(),
+      title: fields.title.value.trim(),
+      email: user && !emailError ? `${user}@${CONFIG.emailDomain}` : '',
+      emailError,
+      phone: fields.phone.value.trim(),
+    };
+  }
+
+  function contactRow(icon, alt, href, label, base, isLast) {
+    const c = CONFIG.colors;
+    const pad = isLast ? '0' : '8px';
+    return `<tr>
+<td valign="middle" style="padding:0 10px ${pad} 0;width:22px;"><img src="${base}${icon}" width="22" height="22" alt="${alt}" style="display:block;border:0;width:22px;height:22px;"></td>
+<td valign="middle" style="padding:0 0 ${pad} 0;font-family:${CONFIG.font};font-size:14px;line-height:20px;"><a href="${escapeHtml(href)}" class="sig-text" style="color:${c.text};text-decoration:none;">${escapeHtml(label)}</a></td>
+</tr>`;
+  }
+
+  // Email-safe markup: nested tables, inline styles, explicit image sizes, no CSS classes
+  // that matter outside this page (sig-* classes only drive the dark preview here).
+  function buildSignature(d, base) {
+    const c = CONFIG.colors;
+    const titleLine = d.title ? `${d.title} | ${CONFIG.org}` : CONFIG.org;
+
+    const contacts = [];
+    if (d.phone) contacts.push(['phone.png', 'Phone', telHref(d.phone), d.phone]);
+    if (d.email) contacts.push(['email.png', 'Email', 'mailto:' + d.email, d.email]);
+    contacts.push(['web.png', 'Website', CONFIG.website.href, CONFIG.website.label]);
+    const rows = contacts.map((r, i) => contactRow(...r, base, i === contacts.length - 1)).join('\n');
+
+    const socials = CONFIG.socials
+      .map((s, i) => `<td style="padding:0 ${i === CONFIG.socials.length - 1 ? '0' : '8px'} 0 0;"><a href="${s.href}" style="text-decoration:none;"><img src="${base}${s.icon}" width="24" height="24" alt="${s.name}" style="display:block;border:0;width:24px;height:24px;"></a></td>`)
+      .join('');
+
+    return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${CONFIG.font};">
+<tr>
+<td valign="top" style="padding:0 22px 0 0;width:120px;">
+<a href="${CONFIG.website.href}" style="text-decoration:none;"><img src="${base}logo.png" width="120" height="120" alt="${CONFIG.org}" style="display:block;border:0;width:120px;height:120px;"></a>
+<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;margin-top:10px;"><tr>${socials}</tr></table>
+</td>
+<td valign="top" style="padding:0;">
+<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+<tr><td class="sig-name" style="font-family:${CONFIG.font};font-size:20px;line-height:26px;font-weight:bold;color:${c.name};padding:0;">${escapeHtml(d.name || 'Your Name')}</td></tr>
+<tr><td class="sig-text" style="font-family:${CONFIG.font};font-size:15px;line-height:22px;color:${c.text};padding:2px 0 0 0;">${escapeHtml(titleLine)}</td></tr>
+<tr><td style="padding:10px 0 12px 0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="100%" style="border-collapse:collapse;"><tr><td height="2" style="height:2px;line-height:2px;font-size:0;background-color:${c.accent};">&nbsp;</td></tr></table></td></tr>
+<tr><td style="padding:0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+${rows}
+</table></td></tr>
+</table>
+</td>
+</tr>
+</table>`;
+  }
+
+  function buildPlainText(d) {
+    return [
+      d.name,
+      d.title ? `${d.title} | ${CONFIG.org}` : CONFIG.org,
+      d.phone,
+      d.email,
+      CONFIG.website.label,
+    ].filter(Boolean).join('\n');
+  }
+
+  function validate(d) {
+    fields.email.setAttribute('aria-invalid', d.emailError ? 'true' : 'false');
+    $('email-error').textContent = d.emailError;
+    return d.name && d.email;
+  }
+
+  function render() {
+    const d = readForm();
+    const ready = validate(d);
+    // Preview falls back to the local PNGs only while the hosted copies are unreachable.
+    $('preview').innerHTML = buildSignature(d, assetsOnline ? CONFIG.assetBase : 'assets/');
+    $('copy-sig').disabled = !ready;
+    $('copy-html').disabled = !ready;
+  }
+
+  function setStatus(msg, kind) {
+    const el = $('status');
+    el.textContent = msg;
+    el.className = 'status ' + (kind || '');
+  }
+
+  async function copy(asRich) {
+    const d = readForm();
+    if (!validate(d)) return;
+    const html = buildSignature(d, CONFIG.assetBase);
+    try {
+      if (asRich) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/html': new Blob([html], { type: 'text/html' }),
+            'text/plain': new Blob([buildPlainText(d)], { type: 'text/plain' }),
+          }),
+        ]);
+        setStatus('Signature copied. Paste it into your email app’s signature settings.', 'ok');
+      } else {
+        await navigator.clipboard.writeText(html);
+        setStatus('HTML source copied.', 'ok');
+      }
+      if (!assetsOnline) setStatus($('status').textContent + ' Warning: the images aren’t online yet, so they will appear broken.', 'err');
+    } catch (err) {
+      setStatus('Your browser blocked clipboard access (' + err.name + '). Try Chrome, Edge or Safari, and allow clipboard access if asked.', 'err');
+    }
+  }
+
+  // Check that every hosted image actually loads, since that is what recipients will see.
+  function checkAssets() {
+    const files = ['logo.png', 'phone.png', 'email.png', 'web.png', ...CONFIG.socials.map((s) => s.icon)];
+    const probes = files.map((f) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = CONFIG.assetBase + f;
+    }));
+    Promise.all(probes).then((results) => {
+      assetsOnline = results.every(Boolean);
+      $('asset-warn').classList.toggle('show', !assetsOnline);
+      render();
+    });
+  }
+
+  document.querySelectorAll('.toggle button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.toggle button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      $('stage').classList.toggle('dark', btn.dataset.bg === 'dark');
+    });
+  });
+  Object.values(fields).forEach((f) => f.addEventListener('input', () => { setStatus(''); render(); }));
+  $('form').addEventListener('submit', (e) => e.preventDefault());
+  $('copy-sig').addEventListener('click', () => copy(true));
+  $('copy-html').addEventListener('click', () => copy(false));
+
+  render();
+  checkAssets();
+</script>
+</body>
+</html>

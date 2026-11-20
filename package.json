@@ -1,0 +1,13 @@
+{
+  "name": "j48-email-signature",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:assets": "node scripts/build-assets.mjs"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "7.3.1",
+    "lucide-static": "1.59.0",
+    "sharp": "0.35.5"
+  }
+}
