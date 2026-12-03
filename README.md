@@ -1,7 +1,8 @@
 # Justice 48 email signature generator
 
-A single page where Justice 48 staff and volunteers enter their name, title, email and
-(optionally) phone number, then copy a ready-made email signature into Gmail, Outlook or Apple Mail.
+A single page where Justice 48 staff and volunteers enter their name and, optionally, their
+title/team, email and phone number, then copy a ready-made email signature into Gmail, Outlook or
+Apple Mail.
 
 Open `site/index.html` in a browser. Nothing needs installing to use it.
 

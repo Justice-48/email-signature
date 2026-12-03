@@ -165,13 +165,13 @@
       <label for="name">Full name</label>
       <input id="name" name="name" autocomplete="name" placeholder="Mohamed Dawood" required>
 
-      <label for="title">Title</label>
+      <label for="title">Title/team <span class="opt">(optional)</span></label>
       <input id="title" name="title" autocomplete="organization-title" placeholder="President">
-      <p class="hint">Shown as “Title | Justice 48”.</p>
+      <p class="hint">e.g. “President” or “Research team”. Leave blank to show only “Justice 48”.</p>
 
-      <label for="email">Email</label>
+      <label for="email">Email <span class="opt">(optional)</span></label>
       <div class="suffix-field">
-        <input id="email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mohamed" required>
+        <input id="email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mohamed">
         <span id="email-domain"></span>
       </div>
       <p class="error" id="email-error" role="alert"></p>
@@ -365,7 +365,7 @@ ${rows}
   function validate(d) {
     fields.email.setAttribute('aria-invalid', d.emailError ? 'true' : 'false');
     $('email-error').textContent = d.emailError;
-    return d.name && d.email;
+    return Boolean(d.name) && !d.emailError;
   }
 
   function render() {
